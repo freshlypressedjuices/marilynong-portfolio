@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Garden Sounds</title>
+  <meta name="robots" content="noindex">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif&family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    /* A test page for listening to every garden sound. Not linked from the site. */
+    :root { --bg: #FAF6EC; --card: #FFFDF7; --ink: #2B2622; --muted: #6C6258; --line: rgba(43,38,34,.14); --accent: #7A2E52; --chip: rgba(122,46,82,.08); }
+    @media (prefers-color-scheme: dark) {
+      :root { --bg: #0E1411; --card: #141C18; --ink: #EEEDE6; --muted: #A2AA9E; --line: rgba(238,237,230,.14); --accent: #F4A9C6; --chip: rgba(244,169,198,.1); }
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 "Manrope", system-ui, sans-serif; }
+    main { max-width: 760px; margin: 0 auto; padding: 48px 16px 64px; }
+    h1 { margin: 0 0 6px; font: 400 48px/1.05 "Instrument Serif", Georgia, serif; }
+    .lead { margin: 0 0 28px; color: var(--muted); }
+    .list { display: grid; gap: 10px; }
+    .row { display: grid; grid-template-columns: auto 1fr; gap: 16px; align-items: center; padding: 14px 16px; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+    .row h2 { margin: 0; font-size: 16px; }
+    .row p { margin: 2px 0 0; font-size: 14px; color: var(--muted); }
+    .row code { font: 12.5px "IBM Plex Mono", monospace; color: var(--accent); }
+    .play { width: 48px; height: 48px; border-radius: 50%; border: 1px solid var(--ink); background: transparent; color: var(--ink); cursor: pointer; display: grid; place-items: center; transition: background-color .2s, transform .1s; }
+    .play:hover { background: var(--chip); }
+    .play:active { transform: scale(.94); }
+    .play.on { background: var(--ink); color: var(--bg); }
+    .play svg { width: 18px; height: 18px; fill: currentColor; }
+    .notes { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .notes button { min-width: 44px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: var(--chip); color: var(--ink); font: 13px "IBM Plex Mono", monospace; cursor: pointer; }
+    .notes button:hover { border-color: var(--accent); }
+    .all { margin-top: 24px; display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1px solid var(--ink); background: var(--ink); color: var(--bg); font: 500 15px "Manrope", sans-serif; cursor: pointer; }
+    .btn.ghost { background: transparent; color: var(--ink); }
+    .hint { margin-top: 20px; font-size: 13px; color: var(--muted); }
+  </style>
+</head>
+<body>
+<main>
+  <h1>Garden sounds</h1>
+  <p class="lead">Press play to hear each sound the garden makes. Turn your volume up a little, they're meant to be soft.</p>
+
+  <div class="list" id="list"></div>
+
+  <div class="all">
+    <button class="btn" id="tour" type="button">Play the whole visit</button>
+    <button class="btn ghost" id="back" type="button" onclick="location.href='index.html'">Back to the garden</button>
+  </div>
+  <p class="hint">"Play the whole visit" runs them in the order a visitor would hear them: plant, land, grow, bloom, hover, into the vase, back out.</p>
+</main>
+
+<script src="sounds.js"></script>
+<script>
+  const PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg>';
+  const STOP = '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>';
+  const ROWS = [
+    { name: 'entrance', title: 'Planting the seed', text: 'The entrance: a warm chord swells in with a rising breeze and a sparkle of notes, like a curtain opening.' },
+    { name: 'plip',     title: 'Seed lands',        text: 'A little drop and a soft thud as the seed hits the soil.' },
+    { name: 'grow',     title: 'The garden growing', text: 'A quick music-box melody with a soft harp while the stems grow. It ends just as the flowers open, then one harp strum.', withBlooms: true },
+    { name: 'bloom',    title: 'The flowers open',     text: 'One clear harp strum as the flowers open.' },
+    { name: 'rustle',   title: 'Hovering a lily',   text: 'Leaves brushing, with a faint tinkle.' },
+    { name: 'whooshIn', title: 'Into the vase',     text: 'A whoosh that narrows as the flowers gather.' },
+    { name: 'whooshOut',title: 'Back to full screen', text: 'A whoosh that opens, with one soft note.' },
+    { name: 'night',    title: 'Night ambience (dark mode)', text: 'Crickets and a little wind, looping quietly while the garden is in dark mode. Press again to stop.', toggle: true },
+  ];
+  const list = document.getElementById('list');
+  // this page should always make sound, even if it was muted on the site
+  if (GardenSound.muted) GardenSound.setMuted(false);
+
+  for (const r of ROWS) {
+    const row = document.createElement('div');
+    row.className = 'row';
+    const btn = document.createElement('button');
+    btn.className = 'play'; btn.type = 'button'; btn.innerHTML = PLAY;
+    btn.setAttribute('aria-label', 'Play: ' + r.title);
+    const info = document.createElement('div');
+    info.innerHTML = `<h2>${r.title}</h2><p>${r.text}</p><p><code>${r.name}</code></p>`;
+    if (r.notes) {
+      const notes = document.createElement('div'); notes.className = 'notes';
+      ['Skills', 'Contact', 'Internships', 'Projects', 'About', 'Hackathons'].forEach((label, i) => {
+        const b = document.createElement('button'); b.type = 'button'; b.textContent = label;
+        b.addEventListener('click', () => GardenSound.play('bloom', i));
+        notes.appendChild(b);
+      });
+      info.appendChild(notes);
+    }
+    btn.addEventListener('click', () => {
+      if (r.toggle) {
+        const on = !GardenSound.night;
+        GardenSound.setNight(on);
+        btn.classList.toggle('on', on); btn.innerHTML = on ? STOP : PLAY;
+      } else if (r.notes) {
+      } else if (r.withBlooms) {
+        GardenSound.play('grow', 3.2);                                   // the tune, then the lilies' bells as they open
+        setTimeout(() => { GardenSound.stopMelody(); GardenSound.play('bloom'); }, 3200);
+      } else GardenSound.play(r.name);
+    });
+    row.append(btn, info);
+    list.appendChild(row);
+  }
+
+  // the whole visit, in order
+  document.getElementById('tour').addEventListener('click', () => {
+    const steps = [
+      [0, 'entrance'], [1300, 'plip'], [1300, 'grow', 3.2],
+      [4500, 'bloom'],
+      [8200, 'rustle'], [9200, 'whooshIn'], [11000, 'whooshOut'],
+    ];
+    steps.forEach(([ms, name, arg]) => setTimeout(() => GardenSound.play(name, arg), ms));
+  });
+</script>
+</body>
+</html>

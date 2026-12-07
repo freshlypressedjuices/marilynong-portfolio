@@ -1,0 +1,269 @@
+/*
+  Marilyn's garden
+  Light: a pale cream page, like good paper, with lilies stitched in characters.
+  Dark: the same garden at night, lilies glowing, a few stars.
+  Type: Instrument Serif for names and headings, Manrope for reading, IBM Plex Mono for the drawn lilies and their tags.
+  Layout: a starting page (name, intro, the seed), then the garden filling the whole screen below it.
+  Clicking a lily shrinks the garden to the left and opens the section on the right.
+*/
+
+/* ---------- Colours (light by default, dark from the device or the toggle) ---------- */
+:root {
+  --bg: #FAF6EC;
+  --panel: #FFFDF7;
+  --ink: #2B2622;
+  --muted: #6C6258;
+  --line: rgba(43, 38, 34, .14);
+  --accent: #7A2E52;
+  --chip: rgba(122, 46, 82, .08);
+  --shadow: 0 20px 60px rgba(60, 40, 30, .14);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1411; --panel: #141C18; --ink: #EEEDE6; --muted: #A2AA9E;
+    --line: rgba(238, 237, 230, .14); --accent: #F4A9C6; --chip: rgba(244, 169, 198, .1);
+    --shadow: 0 20px 60px rgba(0, 0, 0, .5); color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1411; --panel: #141C18; --ink: #EEEDE6; --muted: #A2AA9E;
+  --line: rgba(238, 237, 230, .14); --accent: #F4A9C6; --chip: rgba(244, 169, 198, .1);
+  --shadow: 0 20px 60px rgba(0, 0, 0, .5); color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+* { box-sizing: border-box; min-width: 0; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 "Manrope", system-ui, sans-serif;
+  overflow-x: clip;
+  transition: background-color .4s ease, color .4s ease;
+}
+a { color: var(--accent); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+
+/* ---------- Starting page ---------- */
+#gate {
+  position: relative;
+  min-height: 100vh; min-height: 100svh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 10px; padding: 48px 24px 72px; text-align: center;
+}
+.gate-role { margin: 4px 0 6px; max-width: 34em; font-size: 18px; line-height: 1.55; text-wrap: balance; }
+#gate .actions { justify-content: center; margin-top: 18px; }
+#gate .actions .btn { min-width: 172px; justify-content: center; }   /* same width, so the pair lines up under the seed */
+#gate .status { display: block; margin-top: 14px; max-width: 34em; }
+#gate .status .dot { display: inline-block; margin-right: 10px; }
+/* the seed that falls into the garden */
+.falling-seed {
+  position: fixed; left: 0; top: 0; z-index: 40; margin: 0; pointer-events: none;
+  font: 15px/1.15 "IBM Plex Mono", monospace; color: #5E8A47; white-space: pre;
+}
+.seed.planted pre { visibility: hidden; }
+.gate-hello {
+  margin: 0; min-height: 1.1em;
+  font: 400 clamp(44px, 8vw, 84px)/1.05 "Instrument Serif", Georgia, serif;
+}
+.gate-hello .caret { display: inline-block; width: .06em; height: .85em; margin-left: .06em; background: currentColor; vertical-align: -.08em; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.gate-sub { margin: 0 0 18px; color: var(--muted); }
+.seed {
+  display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 18px 28px 16px; cursor: pointer;
+  background: transparent; border: 1px dashed var(--line); border-radius: 18px;
+  transition: border-color .25s, transform .25s;
+}
+.seed:hover { border-color: var(--accent); transform: translateY(-2px); }
+.seed pre { margin: 0; font: 15px/1.15 "IBM Plex Mono", monospace; color: #5E8A47; text-align: left; }
+.seed span { font-weight: 700; }
+.seed:hover pre { animation: wiggle .6s ease; }
+@keyframes wiggle { 30% { transform: rotate(-4deg); } 60% { transform: rotate(3deg); } }
+.gate-hint { margin: 4px 0 0; font-size: 13px; color: var(--muted); }
+
+/* ---------- Top bar ---------- */
+.bar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px max(4vw, 16px);
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(8px);
+}
+.brand { font: 400 24px/1 "Instrument Serif", Georgia, serif; color: var(--ink); text-decoration: none; margin-right: auto; }
+.nav { display: flex; flex-wrap: wrap; gap: 2px; }
+.nav button {
+  background: none; border: 0; padding: 10px 12px; min-height: 44px; cursor: pointer;
+  font-size: 15px; color: var(--muted); border-radius: 999px;
+}
+.nav button:hover, .nav button[aria-current="true"] { color: var(--ink); background: var(--chip); }
+.theme {
+  width: 44px; height: 44px; display: grid; place-items: center; cursor: pointer;
+  background: none; border: 1px solid var(--line); border-radius: 50%;
+}
+.theme svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; grid-area: 1 / 1; transition: opacity .3s, transform .4s; }
+.theme .moon { opacity: 0; transform: rotate(-40deg) scale(.6); }
+:root[data-theme="dark"] .theme .sun { opacity: 0; transform: rotate(40deg) scale(.6); }
+:root[data-theme="dark"] .theme .moon { opacity: 1; transform: none; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .theme .sun { opacity: 0; transform: rotate(40deg) scale(.6); }
+  :root:not([data-theme="light"]) .theme .moon { opacity: 1; transform: none; }
+}
+/* sound on/off */
+.sound { margin-right: -8px; }
+.sound .spk-off { opacity: 0; }
+.sound[aria-pressed="true"] .spk-on { opacity: 0; }
+.sound[aria-pressed="true"] .spk-off { opacity: 1; }
+@media (max-width: 760px) {
+  .bar { flex-wrap: wrap; row-gap: 4px; padding-block: 10px; }
+  .nav { order: 3; width: 100%; overflow-x: auto; flex-wrap: nowrap; margin-inline: -8px; }
+  .nav button { flex: none; padding-inline: 10px; }
+}
+
+/* ---------- The garden (fills the screen under the top bar) ---------- */
+.hero {
+  position: relative;
+  height: calc(100vh - var(--bar, 72px)); height: calc(100svh - var(--bar, 72px));
+  min-height: 420px;
+  overflow: hidden;
+}
+.btn {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 20px;
+  border: 1px solid var(--ink); border-radius: 999px; background: transparent;
+  color: var(--ink); text-decoration: none; font-weight: 500; font-size: 15px; cursor: pointer;
+  transition: background-color .2s, color .2s;
+}
+.btn:hover { background: var(--chip); }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.status { display: flex; gap: 10px; align-items: baseline; margin: 28px 0 0; font-size: 14px; color: var(--muted); }
+.dot { flex: none; width: 8px; height: 8px; border-radius: 50%; background: #5E9E4A; box-shadow: 0 0 0 4px rgba(94, 158, 74, .18); transform: translateY(-1px); }
+.garden-hint {
+  position: absolute; right: max(4vw, 16px); bottom: 14px; z-index: 2; margin: 0; max-width: 30em;
+  padding: 4px 10px; border-radius: 999px;
+  background: color-mix(in srgb, var(--bg) 85%, transparent);
+  font-size: 13px; color: var(--muted); pointer-events: none;
+}
+/* the hint only shows in light mode */
+:root[data-theme="dark"] .garden-hint { display: none; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .garden-hint { display: none; } }
+
+.garden {
+  position: absolute; inset: 0;
+  transform-origin: 50% 100%;
+  transition: transform .6s cubic-bezier(.2, .8, .2, 1);
+}
+/* when a section is open, the bouquet gathers into a vase (drawn in garden.js) and shrinks into the space right of the panel */
+@media (min-width: 761px) { body.panel-open .garden { transform: translateX(var(--shift, 0px)) scale(var(--shrink, 1)); } }
+.garden canvas { position: absolute; inset: 0; width: 100%; height: 100%; touch-action: pan-y; }
+.tags { position: absolute; inset: 0; pointer-events: none; }
+.tag {
+  position: absolute; left: 0; top: 0; pointer-events: auto; cursor: pointer;
+  padding: 4px 11px; min-height: 30px; border-radius: 999px;
+  font: 500 12.5px/1.6 "IBM Plex Mono", monospace; white-space: nowrap;
+  color: var(--c); background: color-mix(in srgb, var(--bg) 82%, transparent);
+  border: 1px solid color-mix(in srgb, var(--c) 45%, transparent);
+  opacity: 0; transition: opacity .6s ease, background-color .2s, color .2s;
+}
+.tag.on { opacity: 1; }
+.tag:hover, .tag.hot { background: var(--c); color: var(--bg); }
+.tag.seen::after { content: ""; display: inline-block; width: 5px; height: 5px; margin-left: 7px; border-radius: 50%; background: currentColor; vertical-align: 2px; }
+
+/* ---------- Section panel ---------- */
+#panel {
+  position: fixed; z-index: 30; top: 0; left: 0;
+  width: min(560px, 100%); height: 100%;
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 72px clamp(20px, 4vw, 44px) 48px;
+  background: var(--panel); border-right: 1px solid var(--line); box-shadow: var(--shadow);
+  transform: translateX(-104%); visibility: hidden;
+  transition: transform .45s cubic-bezier(.2, .8, .2, 1), visibility .45s, background-color .4s;
+}
+#panel.open { transform: none; visibility: visible; }
+@media (max-width: 760px) {
+  #panel {
+    top: auto; bottom: 0; width: 100%; height: 86vh;
+    border-right: 0; border-top: 1px solid var(--line); border-radius: 22px 22px 0 0;
+    transform: translateY(104%); padding-top: 60px;
+  }
+}
+.close {
+  position: absolute; top: 14px; right: 14px; width: 44px; height: 44px;
+  display: grid; place-items: center; cursor: pointer;
+  background: none; border: 1px solid var(--line); border-radius: 50%;
+}
+.close svg { width: 18px; height: 18px; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+.close:hover { background: var(--chip); }
+
+.sec h2 { margin: 0 0 18px; font: 400 44px/1.05 "Instrument Serif", Georgia, serif; outline: none; }
+.sec h3 { margin: 0; font-size: 17px; line-height: 1.35; }
+.sec p { margin: 0 0 14px; }
+.tabs { display: flex; gap: 4px; margin: -4px 0 22px; padding: 4px; border-radius: 999px; background: var(--chip); width: fit-content; max-width: 100%; }
+.tabs [role="tab"] {
+  border: 0; background: none; cursor: pointer; min-height: 40px; padding: 0 16px; border-radius: 999px;
+  font-size: 14px; font-weight: 500; color: var(--muted); transition: background-color .2s, color .2s;
+}
+.tabs [role="tab"]:hover { color: var(--ink); }
+.tabs [role="tab"][aria-selected="true"] { background: var(--panel); color: var(--ink); box-shadow: 0 1px 4px rgba(0, 0, 0, .12); }
+[role="tabpanel"] > .job:first-child { border-top: 0; padding-top: 0; }
+.sec .sub { margin: 34px 0 14px; font: 400 26px/1.1 "Instrument Serif", Georgia, serif; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 14px; margin: 4px 0 10px !important; font-size: 14px; color: var(--muted); }
+
+.facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 20px; margin: 26px 0 0; padding-top: 20px; border-top: 1px solid var(--line); }
+.facts dt { font-size: 13px; color: var(--muted); }
+.facts dd { margin: 2px 0 0; font-weight: 500; }
+
+.job { padding: 18px 0; border-top: 1px solid var(--line); }
+.job:first-of-type { border-top: 0; padding-top: 0; }
+.job ul { margin: 0; padding-left: 18px; }
+.job li { margin-bottom: 9px; }
+.job li::marker { color: var(--accent); }
+.job.small p:last-child { margin-bottom: 0; }
+
+.cards { display: grid; gap: 14px; }
+.card { padding: 18px 20px; border: 1px solid var(--line); border-radius: 16px; }
+.card p:not(.meta) { font-size: 15px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 0; padding: 0; list-style: none; }
+.chips li { padding: 3px 10px; border-radius: 999px; background: var(--chip); font: 12.5px/1.6 "IBM Plex Mono", monospace; }
+
+.skillset { display: grid; gap: 22px; }
+.skillset h3 { margin-bottom: 8px; }
+
+.links { margin: 20px 0 26px; padding: 0; list-style: none; }
+.links li { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 12px; padding: 12px 0; border-top: 1px solid var(--line); }
+.links li:last-child { border-bottom: 1px solid var(--line); }
+.links span { color: var(--muted); font-size: 14px; }
+.links a { overflow-wrap: anywhere; }
+
+/* Recommendation letters: one row per letter (add more in index.html) */
+.letters { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.letters a {
+  display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center;
+  padding: 14px 18px; border: 1px solid var(--line); border-radius: 16px;
+  color: var(--ink); text-decoration: none; transition: border-color .2s, background-color .2s;
+}
+.letters a:hover { border-color: var(--accent); background: var(--chip); }
+.letters .who { font-weight: 700; }
+.letters .role { grid-column: 1; font-size: 14px; color: var(--muted); }
+.letters .open { grid-column: 2; grid-row: 1 / span 2; font-size: 14px; color: var(--accent); white-space: nowrap; }
+
+/* "Other hackathons" line at the end of the Hackathons tab */
+.sec .also { margin: 8px 0 0; padding-top: 16px; border-top: 1px solid var(--line); font-size: 15px; color: var(--muted); }
+.sec .also strong { color: var(--ink); font-weight: 600; }
+
+/* Projects: "still growing" placeholder while the cards are hidden */
+.wip { padding: 22px 22px 20px; border: 1px dashed var(--line); border-radius: 18px; }
+.wip-tag {
+  display: inline-flex; align-items: center; gap: 10px; margin: 0 0 14px !important;
+  padding: 3px 12px; border-radius: 999px; background: var(--chip);
+  font: 500 12.5px/1.6 "IBM Plex Mono", monospace; color: var(--accent);
+}
+.wip-tag .dot { background: #D9A441; box-shadow: 0 0 0 4px rgba(217, 164, 65, .2); }
+.wip-art { margin: 0 0 14px; font: 14px/1.15 "IBM Plex Mono", monospace; color: #5E8A47; }
+.wip-sub { font-size: 14px; color: var(--muted); }
