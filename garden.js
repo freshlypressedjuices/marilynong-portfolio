@@ -5,9 +5,9 @@
   Each frame we work out where every character should be (its target), then let it
   spring towards that spot. That spring is what makes the flowers wobble and settle.
 
-  - Hover a lily: it sways on its stem, lifts a little and its tag lights up.
-  - Move the cursor through the garden: characters swirl and part around it
-    (same maths as the ConnectSphere particle sphere), then drift back into place.
+  - Hover a lily: the whole stem and flower sway gently, and its tag lights up.
+  - Optional: set SWIRL to true and characters swirl around the cursor
+    (same maths as the ConnectSphere particle sphere).
   - Click a lily (or its tag, or the menu): its section slides in.
 */
 (() => {
@@ -26,7 +26,12 @@
   const GROW_ORDER = [1, 3, 0, 4, 2];       // stagger: which lily starts growing first
   const GROW_MS = 2600;                     // how long one lily takes to grow and bloom
 
-  // Swirl around the cursor (same numbers as the ConnectSphere sphere)
+  // Hover sway: how far (radians) and how fast a hovered lily sways
+  const SWAY_AMOUNT = 0.045;
+  const SWAY_SPEED = 1.3;
+
+  // Swirl around the cursor (ConnectSphere maths). Off for now: set to true to bring it back.
+  const SWIRL = false;
   const INFLUENCE_RADIUS = 150;
   const SWIRL_RADIANS = 1.1;
   const PUSH_PX = 30;
@@ -253,7 +258,7 @@
       mouse.x += (mouse.rawX - mouse.x) * MOUSE_EASE;
       mouse.y += (mouse.rawY - mouse.y) * MOUSE_EASE;
     }
-    const swirlOn = mouse.rawX !== null && !reduceMotion;
+    const swirlOn = SWIRL && mouse.rawX !== null && !reduceMotion;
 
     // which lily is under the cursor?
     let h = tagHover;
@@ -265,10 +270,6 @@
       });
     }
     if (h !== hovered) {
-      if (h >= 0 && !reduceMotion) {
-        const p = headPoint(h);
-        state[h].vel += (mouse.rawX !== null && mouse.rawX < p.x ? 1 : -1) * 0.045;   // a little push away from the cursor
-      }
       hovered = h;
       canvas.style.cursor = h >= 0 ? 'pointer' : '';
       tagEls.forEach((t, i) => t.classList.toggle('hot', i === h));
@@ -277,13 +278,13 @@
     // update each lily: growth, sway, lift
     state.forEach((s, i) => {
       if (s.start !== null) s.grow = reduceMotion ? 1 : clamp01((now - s.start) / GROW_MS);
-      const breeze = reduceMotion ? 0 : Math.sin(time * 0.7 + i * 1.3) * 0.014;
-      const sway = i === hovered && !reduceMotion ? Math.sin(time * 3.2 + i) * 0.085 : 0;
-      s.vel += (breeze + sway - s.ang) * 0.06;
-      s.vel *= 0.9;
-      s.ang += s.vel;
-      s.lift += ((i === hovered && !reduceMotion ? -7 : 0) - s.lift) * 0.12;
-      s.hov += ((i === hovered ? 1 : 0) - s.hov) * 0.15;
+      // a slow breeze all the time, and a fuller sway while hovered;
+      // s.hov fades in and out, so the sway starts and stops smoothly
+      s.hov += ((i === hovered ? 1 : 0) - s.hov) * 0.04;
+      const breeze = reduceMotion ? 0 : Math.sin(time * 0.6 + i * 1.3) * 0.01;
+      const sway = reduceMotion ? 0 : Math.sin(time * SWAY_SPEED + i * 2) * SWAY_AMOUNT * s.hov;
+      s.ang += (breeze + sway - s.ang) * 0.05;
+      s.lift += ((i === hovered && !reduceMotion ? -4 : 0) - s.lift) * 0.04;
     });
 
     const dark = mode === 'dark';
@@ -322,7 +323,7 @@
       } else {
         const bloom = blooms[p.i];
         if (bloom <= 0 || p.u > bloom * 1.05) { p.px = undefined; continue; }
-        const scale = 0.35 + 0.65 * bloom, hd = heads[p.i], a = hd.a * 1.2;
+        const scale = 0.35 + 0.65 * bloom, hd = heads[p.i], a = hd.a;   // the flower turns with its stem
         const lx = p.lx * scale, ly = p.ly * scale;
         tx = hd.x + lx * Math.cos(a) - ly * Math.sin(a);
         ty = hd.y + lx * Math.sin(a) + ly * Math.cos(a);
@@ -343,7 +344,8 @@
       }
 
       // spring towards the target, so characters wobble back into place
-      if (p.px === undefined || reduceMotion) { p.px = tx; p.py = ty; p.vx = 0; p.vy = 0; }
+      // (without the swirl, characters sit exactly on their target, so the whole lily moves as one piece)
+      if (p.px === undefined || reduceMotion || !SWIRL) { p.px = tx; p.py = ty; p.vx = 0; p.vy = 0; }
       else {
         p.vx = (p.vx + (tx - p.px) * 0.16) * 0.74;
         p.vy = (p.vy + (ty - p.py) * 0.16) * 0.74;
@@ -419,7 +421,6 @@
     if (i >= 0) {
       state[i].seen = true;
       tagEls[i].classList.add('seen');
-      if (!reduceMotion) state[i].vel += 0.05;                // a happy little bob
     }
     try { history.replaceState(null, '', '#' + id); } catch (e) {}
     setTimeout(() => sec.querySelector('h2').focus({ preventScroll: true }), 60);

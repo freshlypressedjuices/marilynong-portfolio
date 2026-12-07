@@ -1,6 +1,6 @@
 # Marilyn Ong — portfolio
 
-A personal portfolio where every section is an ASCII lily. Plant a seed on the starting page, watch the garden grow, hover a lily to make it sway, and click it to open that section.
+A personal portfolio where every section is an ASCII lily. Plant a seed on the starting page, watch the garden grow, hover a lily to make it sway gently, and click it to open that section.
 
 Plain HTML, CSS and JavaScript — no build step, so GitHub Pages serves it as-is.
 
@@ -20,7 +20,8 @@ Plain HTML, CSS and JavaScript — no build step, so GitHub Pages serves it as-i
 - **Links:** in `index.html`, search for `EDIT ME` and replace the email, LinkedIn and GitHub placeholders.
 - **Resume and letter:** upload them into `assets/` named exactly `resume.pdf` and `recommendation.pdf`.
 - **Lily colours, labels or positions:** the `LILIES` list at the top of `garden.js`.
-- **Swirl strength:** `INFLUENCE_RADIUS`, `SWIRL_RADIANS` and `PUSH_PX` near the top of `garden.js`.
+- **Hover sway:** `SWAY_AMOUNT` (how far) and `SWAY_SPEED` (how fast) near the top of `garden.js`.
+- **Cursor swirl:** off by default; set `SWIRL` to `true` in `garden.js` to turn it on.
 
 ## Publishing on GitHub Pages
 
