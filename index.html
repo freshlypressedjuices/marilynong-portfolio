@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Marilyn Ong</title>
+  <meta name="description" content="Marilyn Ong, business analytics student at Singapore Management University. Projects, experience, skills and contact.">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Manrope:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // Apply the saved sun/moon choice before the page paints, so it doesn't flash.
+    try { var t = localStorage.getItem('theme'); if (t === 'light' || t === 'dark') document.documentElement.dataset.theme = t; } catch (e) {}
+  </script>
+  <noscript><style>#gate{display:none}#panel{position:static;transform:none;visibility:visible;height:auto;box-shadow:none}.sec[hidden]{display:block}</style></noscript>
+</head>
+<body class="gated">
+
+  <!-- ============ Starting page ============ -->
+  <div id="gate" role="dialog" aria-label="Welcome">
+    <h1 class="gate-hello" id="hello">Hi, I'm Marilyn.</h1>
+    <p class="gate-sub">Plant a seed to step into my garden.</p>
+    <button class="seed" id="plant" type="button">
+      <pre aria-hidden="true">    ,
+   (o)
+ ,;'''';,</pre>
+      <span>Plant a seed</span>
+    </button>
+    <p class="gate-hint">or press Enter</p>
+    <button class="gate-skip" id="skip" type="button">Skip intro</button>
+  </div>
+
+  <!-- ============ Top bar ============ -->
+  <header class="bar">
+    <a class="brand" href="#" id="home">Marilyn Ong</a>
+    <nav class="nav" aria-label="Sections">
+      <button type="button" data-open="about">About</button>
+      <button type="button" data-open="experience">Experience</button>
+      <button type="button" data-open="projects">Projects</button>
+      <button type="button" data-open="skills">Skills</button>
+      <button type="button" data-open="contact">Contact</button>
+    </nav>
+    <button class="theme" id="theme" type="button" aria-label="Switch to dark mode">
+      <svg class="sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <svg class="moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
+    </button>
+  </header>
+
+  <!-- ============ Hero + garden ============ -->
+  <main class="hero">
+    <div class="intro">
+      <h1 class="name">Marilyn Ong</h1>
+      <p class="role">Business analytics student at SMU. I turn messy data and manual processes into dashboards and automations people actually use.</p>
+      <p class="hint">Each lily opens a part of my story. Stir one with your cursor, then click it to look inside.</p>
+      <div class="actions">
+        <a class="btn solid" href="assets/resume.pdf" target="_blank" rel="noopener">Download resume</a>
+        <button class="btn" type="button" data-open="contact">Get in touch</button>
+      </div>
+      <p class="status"><span class="dot" aria-hidden="true"></span>Open to analytics and consulting internships from January 2027, in Singapore or London.</p>
+    </div>
+
+    <div class="garden" id="gardenBox">
+      <canvas id="garden" aria-hidden="true"></canvas>
+      <div class="tags" id="tags"></div>
+    </div>
+  </main>
+
+  <!-- ============ Section panel ============ -->
+  <aside id="panel" aria-label="Section" aria-hidden="true">
+    <button class="close" id="close" type="button" aria-label="Close section">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+
+    <!-- About -->
+    <section class="sec" id="about" hidden>
+      <h2 tabindex="-1">About me</h2>
+      <p>I'm a third-year Information Systems student at Singapore Management University, on the Business Analytics track.</p>
+      <p>The part of a problem I enjoy most is when something messy becomes useful: a spreadsheet nobody trusts turning into a dashboard a team checks every morning, or a request people used to chase by email answering itself.</p>
+      <p>This summer I interned at Bordier &amp; Cie, a Swiss private bank, where I built automations and an AI agent with the investments and risk teams, starting with no finance background at all.</p>
+      <p>I'm now looking for analytics or consulting internships from January 2027, in Singapore or London.</p>
+      <dl class="facts">
+        <div><dt>Based in</dt><dd>Singapore</dd></div>
+        <div><dt>Studying</dt><dd>BSc Information Systems, SMU</dd></div>
+        <div><dt>Track</dt><dd>Business Analytics</dd></div>
+        <div><dt>Graduating</dt><dd>May 2028</dd></div>
+      </dl>
+    </section>
+
+    <!-- Experience -->
+    <section class="sec" id="experience" hidden>
+      <h2 tabindex="-1">Experience</h2>
+
+      <article class="job">
+        <header>
+          <h3>Bordier &amp; Cie</h3>
+          <p class="meta"><span>Intern</span><span>May to Jul 2026</span></p>
+        </header>
+        <ul>
+          <li>Designed and built an AI agent in Microsoft Copilot Studio that classifies financial instruments by ISIN and calculates their loan-to-value (LTV) ratio, across ETFs, funds, bonds, equities and sovereign bonds. Other teams can now get an instrument's LTV themselves instead of asking the Risk team.</li>
+          <li>Worked out the LTV rules with the investments and risk teams: credit rating tiers, maturity buckets, market cap thresholds and a cross-currency haircut for non-CHF instruments.</li>
+          <li>When the agent broke after publishing, traced the cause to one overloaded topic and rebuilt it as a dispatcher with smaller per-instrument topics.</li>
+          <li>Built Power Automate workflows, including an MS Forms access request flow that routes onboarding, offboarding and external guest requests across country branches.</li>
+          <li>Worked with Microsoft Intune on device management.</li>
+        </ul>
+      </article>
+
+      <h3 class="sub">Competitions and programmes</h3>
+      <article class="job small">
+        <header>
+          <h3>Accenture University Innovation Challenge 2027</h3>
+          <p class="meta"><span>Team entry</span><span>Ongoing</span></p>
+        </header>
+        <p>Working on how AI can be used across the building lifecycle in Singapore's built environment sector, and what it takes to adopt it responsibly.</p>
+      </article>
+      <article class="job small">
+        <header>
+          <h3>H.A.T. Incubator, Changi General Hospital</h3>
+          <p class="meta"><span>Team member</span><span>2026</span></p>
+        </header>
+        <p>One-day incubator building a model to flag patients at risk of PIVC phlebitis. More under Projects.</p>
+      </article>
+    </section>
+
+    <!-- Projects -->
+    <section class="sec" id="projects" hidden>
+      <h2 tabindex="-1">Projects</h2>
+      <div class="cards">
+        <article class="card">
+          <h3>You Are What Your Country Eats</h3>
+          <p class="meta"><span>IS428 Visual Analytics</span><span>Team of 4</span></p>
+          <p>An interactive explorer of how national diets have shifted over time, with three Tableau dashboards on world diets, WHO guidelines, and diet versus health. I led the data work: cleaning WHO Global Health Observatory data and the WHO healthy diet guidelines in Python, then building the team's shared Tableau template and the first dashboard.</p>
+          <ul class="chips"><li>Tableau</li><li>Python</li><li>Pandas</li></ul>
+        </article>
+        <article class="card">
+          <h3>ConnectSphere</h3>
+          <p class="meta"><span>IS212 Software Project</span><span>Scrum team</span></p>
+          <p>An event planning and venue booking system built from a customer briefing. I owned the venue staff stories: adding and updating venues, browsing the catalogue, an availability calendar, and a booking request queue with approve or reject. I was Scrum Master for Sprint 4 and wrote the team's test cases.</p>
+          <ul class="chips"><li>React</li><li>TypeScript</li><li>NestJS</li><li>PostgreSQL</li><li>Scrum</li></ul>
+        </article>
+        <article class="card">
+          <h3>Predicting PIVC phlebitis risk</h3>
+          <p class="meta"><span>H.A.T. Incubator</span><span>Changi General Hospital</span></p>
+          <p>My team trained classification models to flag patients at risk of phlebitis from peripheral IV catheters, comparing them with confusion matrices and using F1 score as the main metric.</p>
+          <ul class="chips"><li>Machine learning</li><li>Healthcare data</li></ul>
+        </article>
+        <article class="card">
+          <h3>Investment data automation</h3>
+          <p class="meta"><span>School project</span></p>
+          <p>A pipeline from MS Forms through Power Automate into Excel. Switch routing sends each submission to the right instrument sheet, and a VLOOKUP-based recommended list checks it against a master list.</p>
+          <ul class="chips"><li>Power Automate</li><li>Excel</li><li>MS Forms</li></ul>
+        </article>
+        <article class="card">
+          <h3>OnTRAC survey story</h3>
+          <p class="meta"><span>Tableau story</span><span>Team of 3</span></p>
+          <p>A Tableau story on how students and staff experience SMU's OnTRAC internship platform, built on illustrative survey data. I built the first dashboard, on channels and student versus staff KPIs.</p>
+          <ul class="chips"><li>Tableau</li><li>Survey analysis</li></ul>
+        </article>
+        <article class="card">
+          <h3>Airbnb in Singapore</h3>
+          <p class="meta"><span>IS428 individual assignment</span></p>
+          <p>A Tableau analysis of Singapore Airbnb listings, including network views of how areas connect to each other.</p>
+          <ul class="chips"><li>Tableau</li><li>Network analysis</li></ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- Skills -->
+    <section class="sec" id="skills" hidden>
+      <h2 tabindex="-1">Skills</h2>
+      <div class="skillset">
+        <div>
+          <h3>Analytics and BI</h3>
+          <ul class="chips"><li>Tableau</li><li>Excel</li><li>SQL</li><li>Python</li><li>Pandas</li></ul>
+        </div>
+        <div>
+          <h3>Automation and AI</h3>
+          <ul class="chips"><li>Power Automate</li><li>Copilot Studio</li><li>MS Forms</li><li>Microsoft Intune</li></ul>
+        </div>
+        <div>
+          <h3>Building</h3>
+          <ul class="chips"><li>HTML</li><li>CSS</li><li>JavaScript</li><li>React</li><li>TypeScript</li><li>Figma</li></ul>
+        </div>
+        <div>
+          <h3>Ways of working</h3>
+          <ul class="chips"><li>Scrum</li><li>Scrum Master</li><li>Test case design</li><li>Gathering requirements</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact -->
+    <section class="sec" id="contact" hidden>
+      <h2 tabindex="-1">Contact</h2>
+      <p>Happy to talk about internships, projects, or how to draw a lily with characters.</p>
+      <!-- EDIT ME: replace the placeholder links below with your real ones -->
+      <ul class="links">
+        <li><span>Email</span><a href="mailto:your.email@example.com">your.email@example.com</a></li>
+        <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/your-profile" target="_blank" rel="noopener">linkedin.com/in/your-profile</a></li>
+        <li><span>GitHub</span><a href="https://github.com/your-username" target="_blank" rel="noopener">github.com/your-username</a></li>
+      </ul>
+      <div class="actions">
+        <a class="btn solid" href="assets/resume.pdf" target="_blank" rel="noopener">Download resume</a>
+        <a class="btn" href="assets/recommendation.pdf" target="_blank" rel="noopener">Recommendation letter</a>
+      </div>
+    </section>
+  </aside>
+
+  <footer class="foot">Lilies drawn in code with plain characters. Built by Marilyn.</footer>
+
+  <script src="garden.js"></script>
+</body>
+</html>
