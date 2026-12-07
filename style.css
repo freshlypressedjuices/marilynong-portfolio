@@ -220,6 +220,3 @@ button { font: inherit; color: inherit; }
 .links li:last-child { border-bottom: 1px solid var(--line); }
 .links span { color: var(--muted); font-size: 14px; }
 .links a { overflow-wrap: anywhere; }
-
-/* ---------- Footer ---------- */
-.foot { padding: 20px max(4vw, 16px) 28px; font-size: 13px; color: var(--muted); text-align: center; }
