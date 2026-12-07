@@ -10,7 +10,7 @@ Plain HTML, CSS and JavaScript — no build step, so GitHub Pages serves it as-i
 |---|---|
 | `index.html` | Page structure and all the written content (about, experience, projects, skills, contact) |
 | `style.css` | Colours, light/dark mode, layout, the slide-in panel |
-| `garden.js` | The lilies: drawing them in characters, growing, swaying, swirling, clicks |
+| `garden.js` | The lilies: 3D petals drawn in characters, the bud-to-bloom growth, hover sway, clicks |
 | `assets/resume.pdf` | Your resume (add this) |
 | `assets/recommendation.pdf` | Your recommendation letter (add this) |
 | `assets/favicon.svg` | The little lily in the browser tab |
@@ -19,11 +19,13 @@ Plain HTML, CSS and JavaScript — no build step, so GitHub Pages serves it as-i
 
 - **Links:** in `index.html`, search for `EDIT ME` and replace the email, LinkedIn and GitHub placeholders.
 - **Resume and letter:** upload them into `assets/` named exactly `resume.pdf` and `recommendation.pdf`.
-- **Lily colours, labels or positions:** the `LILIES` list at the top of `garden.js`.
+- **Lily colours, labels or positions:** the `LILIES` list and `PALETTES` at the top of `garden.js`.
 - **Hover sway:** `SWAY_AMOUNT` (how far) and `SWAY_SPEED` (how fast) near the top of `garden.js`.
-- **Cursor swirl:** off by default; set `SWIRL` to `true` in `garden.js` to turn it on.
+- **Bloom timing:** `STEM_SECONDS` and `STAGGER` in `garden.js`; dark mode glow: `GLOW`.
 
 ## Publishing on GitHub Pages
 
 Settings → Pages → Source: **Deploy from a branch** → Branch: `main`, folder `/ (root)` → Save.
 After a minute the site is live at `https://freshlypressedjuices.github.io/marilynong-portfolio/`.
+
+The bloom technique is inspired by [arimecoa](https://www.instagram.com/arimecoa/)'s ASCII lily bouquet.
